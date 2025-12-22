@@ -42,6 +42,7 @@ document.addEventListener("DOMContentLoaded", () => {
     checkbox.addEventListener("change", () => {
       li.classList.toggle("completed", checkbox.checked);
       updateStorage();
+      updateTaskCount();
     });
 
     const deleteBtn = document.createElement("button");
@@ -51,6 +52,7 @@ document.addEventListener("DOMContentLoaded", () => {
     deleteBtn.addEventListener("click", () => {
       li.remove();
       updateStorage();
+      updateTaskCount();
     });
 
     li.append(checkbox, span, deleteBtn);
@@ -58,9 +60,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
   }
 
+  function updateTaskCount() {
+    const totalTasks = document.querySelectorAll("#task-list li");
+    const completedTasks = document.querySelectorAll("#task-list li.completed");
+
+    document.getElementById("total-tasks").textContent = `Total: ${totalTasks.length}`;
+    document.getElementById("completed-tasks").textContent = `Completed: ${completedTasks.length}`;
+  }
+
   const tasks = getTasks();
   tasks.forEach(task => createTask(task.text, task.completed));
-
+  updateTaskCount();
 
   form.addEventListener("submit", function (e) { // Listen for form submission
     e.preventDefault(); // Prevent page reload
@@ -80,6 +90,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     createTask(taskText);
     updateStorage();
+    updateTaskCount();
 
     input.value = ""; 
   });
