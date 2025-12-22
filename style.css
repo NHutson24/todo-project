@@ -29,7 +29,7 @@ h1 {
     width: 300px;
 }
 
-.todo-form {
+#todo-form {
     display: flex;
     gap: 10px;
     margin-bottom: 20px;
