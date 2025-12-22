@@ -5,41 +5,89 @@ document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("todo-form"); // Get the form element    
   const taskList = document.getElementById("task-list"); // Get the task list element
   const input = document.getElementById("tlist"); // Get the input element
+  const errorMsg = document.getElementById("error");
+  
+  
+  function getTasks() {
+    return JSON.parse(localStorage.getItem("tasks")) || [];
+  }
+
+  function saveTasks(tasks) {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+  }
+
+  function updateStorage() {
+    const tasks = [];
+    document.querySelectorAll("#task-list li").forEach(li => {
+      tasks.push({
+        text: li.querySelector("span").textContent,
+        completed: li.querySelector("input").checked
+      });
+    });
+    saveTasks(tasks);
+  }
+
+  function createTask(text, completed = false) {
+    const li = document.createElement("li");
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = completed;
+
+    const span = document.createElement("span");
+    span.textContent = text;
+
+    if (completed) li.classList.add("completed");
+
+    checkbox.addEventListener("change", () => {
+      li.classList.toggle("completed", checkbox.checked);
+      updateStorage();
+    });
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.innerHTML = `<i class="fa-solid fa-trash"></i>`;
+    deleteBtn.classList.add("delete-btn");
+
+    deleteBtn.addEventListener("click", () => {
+      li.remove();
+      updateStorage();
+    });
+
+    li.append(checkbox, span, deleteBtn);
+    document.getElementById("task-list").appendChild(li);
+
+  }
+
+  const tasks = getTasks();
+  tasks.forEach(task => createTask(task.text, task.completed));
+
 
   form.addEventListener("submit", function (e) { // Listen for form submission
     e.preventDefault(); // Prevent page reload
 
     const taskText = input.value.trim(); 
-    if (!taskText) return;
+    if (!taskText){
+      input.classList.add("input-error", "shake");
+      errorMsg.textContent = "Please enter a task";
+      errorMsg.style.display = "block";
 
-    const li = document.createElement("li"); // Create a new list item
-    
-    const checkbox = document.createElement("input"); // Create a checkbox
-    checkbox.type = "checkbox";
-    
-    const span = document.createElement("span"); // Create a span for task text
-    span.textContent = taskText;
+      setTimeout(() => { // removes class after 300 ms so the class can be added again
+        input.classList.remove("shake");
+      }, 300);
 
-    checkbox.addEventListener("change", () => { // Listen for checkbox changes
-        li.classList.toggle("completed", checkbox.checked);
-    });
+      return;
+    }
 
-    const deleteBtn = document.createElement("button"); // Create a delete button
-    deleteBtn.classList.add("delete-btn");
+    createTask(taskText);
+    updateStorage();
 
-    deleteBtn.innerHTML = `<i class="fa-regular fa-trash-can"></i>`;
-
-    deleteBtn.addEventListener("click", () => { // Listen for delete button clicks
-        li.remove();
-    });
-
-
-    li.appendChild(checkbox); 
-    li.appendChild(span);
-    li.appendChild(deleteBtn);
-
-    taskList.appendChild(li); 
     input.value = ""; 
   });
+
+  input.addEventListener("input", () => {
+    input.classList.remove("input-error");
+    errorMsg.textContent = "";
+  });
+
 });
 

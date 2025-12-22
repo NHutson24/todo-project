@@ -26,3 +26,26 @@
 .delete-btn:hover {
     color: #f00;
 }
+
+.input-error{
+    border: 2px solid #f00;
+}
+
+@keyframes shake {
+    0% {transform: translateX(0);}
+    25% {transform: translateX(-5px);}
+    50% {transform: translateX(5px);}
+    75% {transform: translateX(-5px);}
+    100% {transform: translateX(0px);}
+}
+
+.shake {
+    animation: shake 0.3s;
+}
+
+.error {
+    color: #f00;
+    font-size: 0.85rem;
+    margin-top: 5px;
+    display: none;
+}
